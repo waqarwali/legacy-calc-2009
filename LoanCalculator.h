@@ -1,136 +1,215 @@
 #ifndef LOANCALCULATOR_H_INCLUDED
 #define LOANCALCULATOR_H_INCLUDED
 
-/*
-Formulas from: http://oakroadsystems.com/math/loan.htm
-
-Loan balance after n payments have been made:
-  B_n = A*(1+i)^n - (P/i)*((1+i)^n - 1)
-
-
-Payment amount on a loan:
-  P = i*A / (1 - (1+i)^-N)
-
-
-Number of payments on a loan: (You can use any logarithm base, as long as both logs use the same base.)
-                              Aunt Sally offers to lend you $3500 at 6% for that new home theater system you want.
-                              If you pay her back $100 a month, how long will it take?
-                              Solution:  6% per year is 0.5% per month, or 0.005. P = 100 and A = 3500. N = 38.57
-  N = -log(1-i*A/P) / log(1+i)
-
-
-Original loan amount:
-  A = (P/i)*(1 - (1+i)^-N)
-
-
-Interest Rate:
-  i = (((1 + P/A)^(1/q) - 1 )^q - 1)  NOTICE: This is an approximate not an exact solution
-  where q = log(1+1/N) / log(2)
-
-
-Variables:
-A   	the loan amount (the principal sum) or initial investment
-B_n or Bn   	(pronounced B sub n) the balance after n payments have been made. After the last payment has been made, B_N is zero.)
-i   	the interest rate per period, not per year
-      (For instance, if the loan payments are made monthly and the interest rate is 9%, then i = 9%/12 = 0.75% = 0.0075.)
-n   	the number of time periods elapsed at any given point
-N   	the total number of payments for the entire loan or investment
-P   	the amount of each equal payment
-*/
-
 #include <string>
 
+/**
+ * @class LoanCalculator
+ * @brief A simple loan calculator for computing loan balance, EMI, number of payments, and interest rates.
+ *
+ * This class supports calculating:
+ * - Loan balance after n payments
+ * - Monthly payment (EMI)
+ * - Number of payments required to pay off a loan
+ * - Original loan amount
+ * - Yearly interest rate (approximate)
+ * - Effective interest rate including fees
+ */
 class LoanCalculator
 {
 public:
-  LoanCalculator();
-  ~LoanCalculator() {}
+    /**
+     * @brief Constructs a new LoanCalculator object with default values.
+     */
+    LoanCalculator();
 
-  //
-  // Setters and Getters
-  //
+    /**
+     * @brief Destructor.
+     */
+    ~LoanCalculator() {}
 
-  /**
-   * Total loan amount A
-   */
-  inline void setAmount(float A) { amount_ = A; amountSet_ = true; }
-  inline float getAmount() const { return amount_; }
+    // ================= Setters and Getters =================
 
-  /**
-   * Initial down payment
-   */
-  inline void setInitialPayment(float initialA)  { initialPayment_ = initialA; }
-  inline float getInitialPayment() const         { return initialPayment_; }
+    /**
+     * @brief Set the total loan amount.
+     * @param A The principal loan amount.
+     */
+    void setAmount(long double A);
 
-  /**
-   * Yearly interest rate i as in 6.75
-   * Internally .0675/12 will be used
-   * If 6.75 is passed to setInterest()
-   *    getInterest() will return 6.75
-   *    getPeriodicInterest() will return .0675/12.0
-   */
-  void setInterest(float i) { interest_ = i; interestPeriodic_ = i/100.0/12.0; interestSet_ = true; }
-  inline float getInterest() const         { return interest_; }
-  inline float getPeriodicInterest() const { return interestPeriodic_; }
+    /**
+     * @brief Get the total loan amount.
+     * @return The principal loan amount.
+     */
+    long double getAmount() const;
 
-  void setPayment(float P)        { payment_ = P; paymentSet_ = true; }
-  inline float getPayment() const { return payment_; }
+    /**
+     * @brief Set the initial down payment for the loan.
+     * @param initialA The initial payment amount.
+     */
+    void setInitialPayment(long double initialA);
 
-  void setPeriodTotal(int N)        { periodTotal_ = N; periodTotalSet_ = true; }
-  inline int getPeriodTotal() const { return periodTotal_; }
+    /**
+     * @brief Get the initial down payment.
+     * @return The initial payment amount.
+     */
+    long double getInitialPayment() const;
 
-  void setPeriodElapsed(int n)         { periodElapsed_ = n; periodElapsedSet_ = true; }
-  inline int getPeriodElapsed() const  { return periodElapsed_; }
+    /**
+     * @brief Set the yearly interest rate.
+     * @param i Yearly interest rate in percent (e.g., 6.75).
+     *
+     * Internally, the monthly interest will be calculated as i / 12 / 100.
+     */
+    void setInterest(long double i);
 
-  inline void setOpeningFee(float fee) { openingFee_ = fee; }
-  inline float getOpeningFee() const   { return openingFee_; }
+    /**
+     * @brief Get the yearly interest rate.
+     * @return Yearly interest rate in percent.
+     */
+    long double getInterest() const;
 
-  inline void setOpeningPercent(float percent) { openingPercent_ = percent; }
-  inline float getOpeningPercent() const       { return openingPercent_; }
+    /**
+     * @brief Get the monthly periodic interest rate.
+     * @return Monthly interest as decimal (e.g., 0.0056 for 6.75% yearly).
+     */
+    long double getPeriodicInterest() const;
 
-  inline void reset() {
-    amount_ = initialPayment_ = interest_ = interestPeriodic_ = payment_ = openingFee_ = openingPercent_ = 0.0;
-    periodTotal_ = periodElapsed_ = 0;
-    amountSet_ = interestSet_ = paymentSet_ = periodTotalSet_ = periodElapsedSet_ = false;
-  }
+    /**
+     * @brief Set the monthly payment (EMI).
+     * @param P Monthly payment amount.
+     */
+    void setPayment(long double P);
 
-  //
-  // The actual calculation methods
-  //
+    /**
+     * @brief Get the monthly payment (EMI).
+     * @return Monthly payment amount.
+     */
+    long double getPayment() const;
 
-  float calculateLoanBalance();
-  float calculatePayment();
-  float calculateNumberPayments();
-  float calculateLoanAmount();
-  float calculateInterestRate();
-  // The effective interest rate, once fees have been applied
-  float calculateEffectiveInterestRate();
+    /**
+     * @brief Set the total number of payment periods.
+     * @param N Total loan period in months.
+     */
+    void setPeriodTotal(int N);
 
-  std::string toString();
+    /**
+     * @brief Get the total number of payment periods.
+     * @return Total loan period in months.
+     */
+    int getPeriodTotal() const;
+
+    /**
+     * @brief Set the number of elapsed payment periods.
+     * @param n Number of months elapsed.
+     */
+    void setPeriodElapsed(int n);
+
+    /**
+     * @brief Get the number of elapsed payment periods.
+     * @return Number of months elapsed.
+     */
+    int getPeriodElapsed() const;
+
+    /**
+     * @brief Set a fixed fee charged when opening the loan.
+     * @param fee Opening fee amount.
+     */
+    void setOpeningFee(long double fee);
+
+    /**
+     * @brief Get the fixed opening fee.
+     * @return Opening fee amount.
+     */
+    long double getOpeningFee() const;
+
+    /**
+     * @brief Set a percentage-based fee for opening the loan.
+     * @param percent Percentage of loan amount as opening fee.
+     */
+    void setOpeningPercent(long double percent);
+
+    /**
+     * @brief Get the percentage-based opening fee.
+     * @return Opening fee percentage.
+     */
+    long double getOpeningPercent() const;
+
+    /**
+     * @brief Reset all loan parameters to zero/defaults.
+     */
+    void reset();
+
+    // ================= Calculation Methods =================
+
+    /**
+     * @brief Calculate the loan balance after n payments.
+     * @return Remaining loan balance.
+     * @throws std::invalid_argument if required parameters are not set.
+     */
+    long double calculateLoanBalance();
+
+    /**
+     * @brief Calculate the monthly payment (EMI).
+     * @return Monthly payment amount.
+     * @throws std::invalid_argument if required parameters are not set.
+     */
+    long double calculatePayment();
+
+    /**
+     * @brief Calculate the number of payments needed to pay off the loan.
+     * @return Number of payments.
+     * @throws std::invalid_argument if required parameters are not set.
+     */
+    long double calculateNumberPayments();
+
+    /**
+     * @brief Calculate the original loan amount given payment, interest, and total period.
+     * @return Loan amount.
+     * @throws std::invalid_argument if required parameters are not set.
+     */
+    long double calculateLoanAmount();
+
+    /**
+     * @brief Estimate the yearly interest rate given amount, payment, and total period.
+     * @return Yearly interest rate in percent.
+     * @throws std::invalid_argument if required parameters are not set.
+     */
+    long double calculateInterestRate();
+
+    /**
+     * @brief Calculate effective interest rate including opening fees.
+     * @return Effective yearly interest rate in percent.
+     * @throws std::invalid_argument if required parameters are not set.
+     */
+    long double calculateEffectiveInterestRate();
+
+    /**
+     * @brief Return a string summary of all loan parameters.
+     * @return Formatted loan details as a string.
+     */
+    std::string toString();
 
 private:
-  float amount_;        // loan amount
-  bool amountSet_;
+    long double amount_;        ///< Loan amount
+    bool amountSet_;            ///< Flag if amount is set
 
-  float initialPayment_;     // initial down payment
+    long double initialPayment_; ///< Initial down payment
 
-  float interest_;          // interest rate, something like 6.75
-  float interestPeriodic_;  // this will be .0675/12
-  bool interestSet_;
+    long double interest_;        ///< Yearly interest rate in percent
+    long double interestPeriodic_;///< Monthly periodic interest rate
+    bool interestSet_;            ///< Flag if interest is set
 
-  float payment_;       // payment amount
-  bool paymentSet_;
+    long double payment_;        ///< Monthly payment
+    bool paymentSet_;            ///< Flag if payment is set
 
-  int periodTotal_;     // total payment periods
-  bool periodTotalSet_;
+    int periodTotal_;            ///< Total number of months
+    bool periodTotalSet_;        ///< Flag if total period is set
 
-  int periodElapsed_;   // number of elapsed payment periods
-  bool periodElapsedSet_;
+    int periodElapsed_;          ///< Number of elapsed months
+    bool periodElapsedSet_;      ///< Flag if elapsed period is set
 
-  // These two are used if loans charge a fee opening fee or percentage
-  float openingFee_;
-  float openingPercent_;
-
+    long double openingFee_;     ///< Fixed opening fee
+    long double openingPercent_; ///< Opening fee as percentage
 };
 
 #endif // LOANCALCULATOR_H_INCLUDED

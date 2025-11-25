@@ -1,53 +1,119 @@
-A simple loan calculator written in C++ using a Qt GUI.
+# Loan Calculator
 
-Can be compiled with either make or SCons as follows:
-# make
--- OR --
-# scons
+## Description
+This is a **console-based Loan Calculator** written in C++. It allows you to calculate various loan-related values, including:
 
-The following can be calculated given the correct inputs:
-- Monthly Payment
-- Amount
-- Interest
-- Number of payments
-- Balance
+- Monthly payment
+- Loan balance after a certain number of payments
+- Total number of payments
+- Original loan amount
+- Yearly interest rate (approximate)
+- Effective interest rate including fees
 
-Inputs are the following and should be supplied depending on the aforementioned calculation type:
-- Amount
-- Initial Payment
-- Loan Fee %
-- Interest %
-- Payment
-- Months
+The program uses command-line arguments and does not require a GUI.
 
-Usage:
-Input values:
-   -N Set the total loan period in months. Ej: 60
-   -a Set the initial amount. Ej: 19300
-   -ai Set the initial payment, loan will be for (initial amount - initial
-       payment) Ej: 1000, Default 0.0
-   -ca Calculate the initial loan amount, given: monthly payment, loan period,
-       and interest
-   -cb Calculate the loan balance after making several payments, given:
-       loan amount, interest, monthly payment and number of
-       monthly payments made so far
-   -ci Calculate the loan interest, given: loan amount, loan period,
-       and monthly payment
-   -cn Calculate the number of payments needed to pay a loan, given:
-       loan amount, monthly payment, interest
-   -cp Calculate the monthly loan payment, given: loan amount, loan period,
-       and interest
-   -i Set the yearly interest rate. Ej: 6.75
-   -n Set the elapsed period in months. Ej: 32
-   -of Set fees for opening the loan. Ej: 100, Default 0.0
-   -op Set fees for opening the loan, charged as a percentage.
-       Ej: 2.75%, Default 0.0%
-   -p Set the monthly loan payment. Ej: 325.67
+---
 
-Calculations: Mutually Exclusive options, one and only one can be set:
-  -cb -cp -cn -ca -ci 
+## Project Files
 
-Use one of the following options to display this message:
-   -h -help --h --help -?
+- `LoanCalculator.h` / `LoanCalculator.cpp` – Implements the `LoanCalculator` class with all loan calculation methods.  
+- `LoanUtils.h` / `LoanUtils.cpp` – Utility functions for parsing command-line arguments and printing results.  
+- `LoanCalculatorMain.cpp` – Main program that ties together the calculator and utilities.  
+- `README.md` – This file with usage instructions.
 
-With no options set, a GUI will be launched
+---
+
+## Compilation
+
+Make sure you have a C++ compiler (like `g++`) that supports C++17.  
+
+To compile:
+
+```bash
+g++ -std=c++17 LoanCalculatorMain.cpp LoanCalculator.cpp LoanUtils.cpp -o LoanCalc
+This will create an executable named LoanCalc.
+
+## Usage
+
+Run the program with the following command-line arguments:
+
+bash
+Copy code
+./LoanCalc -a <amount> -p <payment> -N <months> -i <interest> [options]
+
+## Required Arguments:
+
+-a : Total loan amount
+
+-p : Monthly payment
+
+-N : Total number of months (loan period)
+
+-i : Yearly interest rate (e.g., 6.75)
+
+## Optional Arguments:
+
+-cb : Calculate loan balance after elapsed payments
+
+-cp : Calculate monthly payment
+
+-cn : Calculate number of payments
+
+-ca : Calculate loan amount
+
+-ci : Calculate yearly interest rate
+
+-ai : Initial down payment (default 0)
+
+-of : Opening fee (default 0)
+
+-op : Opening fee percentage (default 0)
+
+## Examples
+Calculate monthly payment:
+
+bash
+Copy code
+./LoanCalc -a 10000 -N 60 -i 5 -cp
+Calculate loan balance after 12 payments:
+
+bash
+Copy code
+./LoanCalc -a 15000 -p 300 -N 48 -i 6 -cb -n 12
+Calculate effective interest with opening fees:
+
+bash
+Copy code
+./LoanCalc -a 20000 -p 400 -N 72 -i 7 -of 100 -op 2.5 -cp
+Output
+The program prints:
+
+Requested calculation (e.g., monthly payment, loan balance, etc.)
+
+Loan details including amount, payment, interest, period, and fees
+
+Example:
+
+sql
+Copy code
+Monthly Payment = 193.34
+Total amount paid = 11600.40
+Effective Interest Rate with fees = 5.12%
+
+-- Loan Details --
+Initial Amount:      10000.00
+Monthly payment:     193.34
+Loan Period:         60 months
+
+## Notes
+
+The program validates input and will show usage if required arguments are missing.
+
+All calculations use standard loan formulas with monthly compounding interest.
+
+Code is modular: main program, utility functions, and loan calculator class.
+
+## Author
+Waqar Wali Khan
+Software Engineering Student
+FAST NUCES Peshawar
